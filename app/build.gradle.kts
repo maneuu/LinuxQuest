@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
 
     id("com.google.gms.google-services")
 }
@@ -68,6 +69,15 @@ dependencies {
     // Retrofit (API REST do dicionário)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+
+    // Koin (Injeção de Dependência)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+
+    // Room (Persistência Local de Anotações)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {

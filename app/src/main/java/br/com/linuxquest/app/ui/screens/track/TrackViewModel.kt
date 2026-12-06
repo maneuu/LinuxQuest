@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class TrackViewModel(
-    private val levelRepository: LevelRepository = LevelRepository(),
-    private val lessonRepository: LessonRepository = LessonRepository()
+    private val levelRepository: LevelRepository,
+    private val lessonRepository: LessonRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<TrackUiState>(TrackUiState.Loading)
@@ -21,9 +21,17 @@ class TrackViewModel(
         loadTrackData()
     }
 
-    fun loadTrackData() {
+    fun loadTrackData(forceRefresh: Boolean = false) {
+        // Se os dados já foram carregados com sucesso e não é um recarregamento forçado,
+        // mantém o estado atual de Sucesso sem exibir o Spinner/Loading
+        if (!forceRefresh && _uiState.value is TrackUiState.Success) {
+            return
+        }
+
         viewModelScope.launch {
-            _uiState.value = TrackUiState.Loading
+            if (_uiState.value !is TrackUiState.Success) {
+                _uiState.value = TrackUiState.Loading
+            }
 
             levelRepository.getLevels().fold(
                 onSuccess = { levels ->
@@ -48,9 +56,11 @@ class TrackViewModel(
                     }
                 },
                 onFailure = { throwable ->
-                    _uiState.value = TrackUiState.Error(
-                        throwable.localizedMessage ?: "Erro ao carregar dados da trilha"
-                    )
+                    if (_uiState.value !is TrackUiState.Success) {
+                        _uiState.value = TrackUiState.Error(
+                            throwable.localizedMessage ?: "Erro ao carregar dados da trilha"
+                        )
+                    }
                 }
             )
         }

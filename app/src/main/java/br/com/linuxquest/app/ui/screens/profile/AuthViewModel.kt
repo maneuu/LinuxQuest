@@ -8,9 +8,9 @@ import androidx.lifecycle.viewModelScope
 import br.com.linuxquest.app.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 
-class AuthViewModel : ViewModel() {
-
-    private val authRepository = AuthRepository()
+class AuthViewModel(
+    private val authRepository: AuthRepository
+) : ViewModel() {
 
     // true = aba "Criar Conta", false = aba "Já tenho conta"
     var isCreatingAccount by mutableStateOf(true)

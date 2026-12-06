@@ -65,13 +65,14 @@ import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun MissionScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     lessonId: String? = null,
-    viewModel: MissionViewModel = remember { MissionViewModel() }
+    viewModel: MissionViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

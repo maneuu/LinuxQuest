@@ -73,6 +73,8 @@ import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 private const val MANKIER_SITE = "https://www.mankier.com"
 
@@ -81,9 +83,10 @@ fun CommandDetailScreen(
     pageId: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CommandDetailViewModel = viewModel(key = "command_$pageId") {
-        CommandDetailViewModel(pageId)
-    }
+    viewModel: CommandDetailViewModel = koinViewModel(
+        key = "command_$pageId",
+        parameters = { parametersOf(pageId) }
+    )
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

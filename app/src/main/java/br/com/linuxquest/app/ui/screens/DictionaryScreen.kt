@@ -67,6 +67,7 @@ import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
 
 private val SuggestedCommands = listOf("ls", "cd", "grep", "chmod", "find", "tar", "ssh", "ps")
 
@@ -74,8 +75,8 @@ private val SuggestedCommands = listOf("ls", "cd", "grep", "chmod", "find", "tar
 fun DictionaryScreen(
     onOpenCommand: (pageId: String) -> Unit,
     modifier: Modifier = Modifier,
-    // viewModel() mantém a busca ao voltar da tela de detalhes
-    viewModel: DictionaryViewModel = viewModel()
+    // koinViewModel() mantém a busca ao voltar da tela de detalhes
+    viewModel: DictionaryViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

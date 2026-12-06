@@ -11,10 +11,10 @@ import br.com.linuxquest.app.data.repository.NoteRepository
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-class ProfileViewModel : ViewModel() {
-
-    private val authRepository = AuthRepository()
-    private val noteRepository = NoteRepository()
+class ProfileViewModel(
+    private val authRepository: AuthRepository,
+    private val noteRepository: NoteRepository
+) : ViewModel() {
 
     var isLoggedIn by mutableStateOf(false)
     var username by mutableStateOf("")

@@ -47,21 +47,20 @@ import br.com.linuxquest.app.ui.screens.profile.ProfileTopBar
 import br.com.linuxquest.app.ui.theme.BorderColor
 import br.com.linuxquest.app.ui.theme.DarkSurface
 import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun NotesScreen(
     modifier: Modifier = Modifier,
-    viewModel: NotesViewModel = viewModel()
+    viewModel: NotesViewModel = koinViewModel()
 ) {
-    // Busca as anotações no Firestore quando a tela abre
-    LaunchedEffect(Unit) {
-        viewModel.loadNotes()
-    }
-
-    val notes = viewModel.filteredNotes()
+    val allNotes by viewModel.notesState.collectAsState()
+    val notes = viewModel.filteredNotes(allNotes)
 
     Column(modifier = modifier.fillMaxSize()) {
         ProfileTopBar()
@@ -78,7 +77,7 @@ fun NotesScreen(
                 fontSize = 13.sp
             )
             Text(
-                text = "${viewModel.notes.size} arquivos indexados",
+                text = "${allNotes.size} arquivos indexados",
                 color = TextSecondary,
                 fontSize = 12.sp
             )

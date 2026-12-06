@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(FlowPreview::class)
 class DictionaryViewModel(
-    private val repository: DictionaryRepository = DictionaryRepository()
+    private val repository: DictionaryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DictionaryUiState())

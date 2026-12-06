@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class MissionViewModel(
-    private val missionRepository: MissionRepository = MissionRepository()
+    private val missionRepository: MissionRepository
 ) : ViewModel() {
 
     private val progressRepository = ProgressRepository()

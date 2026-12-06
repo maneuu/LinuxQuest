@@ -61,12 +61,13 @@ import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun TrackScreen(
     onOpenMission: (lessonId: String) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TrackViewModel = remember { TrackViewModel() }
+    viewModel: TrackViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -75,10 +76,10 @@ fun TrackScreen(
             is TrackUiState.Loading -> LoadingView()
             is TrackUiState.Error -> ErrorView(
                 message = state.message,
-                onRetry = { viewModel.loadTrackData() }
+                onRetry = { viewModel.loadTrackData(forceRefresh = true) }
             )
             is TrackUiState.Empty -> EmptyView(
-                onRetry = { viewModel.loadTrackData() }
+                onRetry = { viewModel.loadTrackData(forceRefresh = true) }
             )
             is TrackUiState.Success -> TrackContentView(
                 levelsWithLessons = state.levelsWithLessons,

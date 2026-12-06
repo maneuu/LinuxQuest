@@ -8,7 +8,9 @@ Quadro informativo do estado de implementação atual das funcionalidades do pro
 
 | Módulo / Funcionalidade | Status | Detalhes da Implementação |
 | :--- | :--- | :--- |
-| **Modelos de Dados & Repositories** | `Implementado` | Leitura assíncrona e deserialização das 5 coleções do Firestore. |
+| **Modelos de Dados & Repositories** | `Implementado` | Leitura assíncrona e deserialização das coleções do Firestore. |
+| **Injeção de Dependência (Koin)** | `Implementado` | Gerenciamento e injeção centralizada de Singletons (Repos), Database e ViewModels. |
+| **Persistência Local (Room)** | `Implementado` | Banco de dados local SQLite para o CRUD de Anotações (Notes) com reatividade StateFlow. |
 | **Trilha Visual Duolingo com Curvas Bézier** | `Implementado` | Renderização dinâmica de níveis e lições reais do Firestore. |
 | **Fluxo de Missão em 4 Etapas** | `Implementado` | Cenário, Aprendizado, Terminal Simulado e Feedback. |
 | **Navegação com Ocultamento da Bottom Bar** | `Implementado` | Alternância de abas e modo tela cheia durante exercícios. |

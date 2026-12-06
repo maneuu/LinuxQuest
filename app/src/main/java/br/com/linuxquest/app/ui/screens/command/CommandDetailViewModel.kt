@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 class CommandDetailViewModel(
     private val pageId: String,
-    private val repository: DictionaryRepository = DictionaryRepository()
+    private val repository: DictionaryRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CommandDetailUiState>(CommandDetailUiState.Loading)

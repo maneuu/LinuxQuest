@@ -42,11 +42,12 @@ import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
 import br.com.linuxquest.app.ui.theme.TextPrimary
 import br.com.linuxquest.app.ui.theme.TextSecondary
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun ProgressScreen(
     modifier: Modifier = Modifier,
-    viewModel: ProgressViewModel = viewModel()
+    viewModel: ProgressViewModel = koinViewModel()
 ) {
     // Recarrega toda vez que a aba é aberta
     LaunchedEffect(Unit) {

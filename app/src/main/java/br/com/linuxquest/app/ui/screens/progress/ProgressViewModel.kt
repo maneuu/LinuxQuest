@@ -31,12 +31,12 @@ data class AchievementProgress(
         get() = current >= achievement.requirement
 }
 
-class ProgressViewModel : ViewModel() {
-
-    private val progressRepository = ProgressRepository()
-    private val levelRepository = LevelRepository()
-    private val lessonRepository = LessonRepository()
-    private val achievementRepository = AchievementRepository()
+class ProgressViewModel(
+    private val progressRepository: ProgressRepository,
+    private val levelRepository: LevelRepository,
+    private val lessonRepository: LessonRepository,
+    private val achievementRepository: AchievementRepository
+) : ViewModel() {
 
     var isLoggedIn by mutableStateOf(false)
     var isLoading by mutableStateOf(false)
@@ -47,11 +47,17 @@ class ProgressViewModel : ViewModel() {
     var levels by mutableStateOf<List<LevelProgress>>(emptyList())
     var achievements by mutableStateOf<List<AchievementProgress>>(emptyList())
 
-    fun loadProgress() {
+    fun loadProgress(forceRefresh: Boolean = false) {
         isLoggedIn = SessionManager.userId != null
         if (!isLoggedIn) return
 
-        isLoading = true
+        // Se já temos os dados carregados em memória, não exibe spinner ao trocar de aba
+        if (!forceRefresh && levels.isNotEmpty()) {
+            isLoading = false
+        } else {
+            isLoading = true
+        }
+
         errorMessage = null
 
         viewModelScope.launch {
@@ -80,7 +86,9 @@ class ProgressViewModel : ViewModel() {
                     AchievementProgress(achievement, current)
                 }
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Erro ao carregar progresso"
+                if (levels.isEmpty()) {
+                    errorMessage = e.message ?: "Erro ao carregar progresso"
+                }
             }
             isLoading = false
         }

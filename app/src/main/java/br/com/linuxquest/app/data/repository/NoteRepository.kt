@@ -1,56 +1,58 @@
 package br.com.linuxquest.app.data.repository
 
+import br.com.linuxquest.app.data.local.dao.NoteDao
+import br.com.linuxquest.app.data.local.entity.NoteEntity
 import br.com.linuxquest.app.data.model.Note
-import br.com.linuxquest.app.data.remote.FirestoreProvider
 import br.com.linuxquest.app.util.SessionManager
-import br.com.linuxquest.app.util.awaitTask
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
-// CRUD das anotações no Cloud Firestore.
-// Todas ficam na coleção "notes"; cada uma tem o campo userId do dono.
-class NoteRepository {
-
-    private val db = FirestoreProvider.db
-    private val notes get() = db.collection(FirestoreProvider.COLLECTION_NOTES)
-
+class NoteRepository(
+    private val noteDao: NoteDao
+) {
     private fun currentUserId(): String {
-        return SessionManager.userId ?: throw Exception("Você precisa estar logado")
+        return SessionManager.userId ?: "guest_user"
     }
 
-    // READ: só as anotações do usuário logado, da mais nova para a mais antiga
+    fun getNotesFlow(): Flow<List<Note>> {
+        return noteDao.getNotesByUser(currentUserId()).map { entities ->
+            entities.map { it.toNote() }
+        }
+    }
+
     suspend fun getNotes(): List<Note> {
-        val snapshot = notes
-            .whereEqualTo("userId", currentUserId())
-            .get()
-            .awaitTask()
-        return snapshot.toObjects(Note::class.java)
-            .sortedByDescending { it.createdAt ?: 0L }
+        return getNotesFlow().first()
     }
 
-    // CREATE
     suspend fun addNote(title: String, content: String) {
         val now = System.currentTimeMillis()
-        val note = Note(
+        val entity = NoteEntity(
             userId = currentUserId(),
             title = title,
             content = content,
             createdAt = now,
             updatedAt = now
         )
-        notes.add(note).awaitTask()
+        noteDao.insertNote(entity)
     }
 
-    // UPDATE
     suspend fun updateNote(id: String, title: String, content: String) {
-        val changes = mapOf(
-            "title" to title,
-            "content" to content,
-            "updatedAt" to System.currentTimeMillis()
+        val now = System.currentTimeMillis()
+        val noteId = id.toLongOrNull() ?: return
+        val entity = NoteEntity(
+            id = noteId,
+            userId = currentUserId(),
+            title = title,
+            content = content,
+            createdAt = now,
+            updatedAt = now
         )
-        notes.document(id).update(changes).awaitTask()
+        noteDao.updateNote(entity)
     }
 
-    // DELETE
     suspend fun deleteNote(id: String) {
-        notes.document(id).delete().awaitTask()
+        val noteId = id.toLongOrNull() ?: return
+        noteDao.deleteNoteById(noteId)
     }
 }
