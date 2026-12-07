@@ -2,7 +2,6 @@ package br.com.linuxquest.app.ui.screens.dictionary
 
 import br.com.linuxquest.app.data.model.ManSearchResult
 
-// Filtros baseados nas seções do manual do Linux (man 8, man 5, ...)
 enum class DictionaryFilter(val label: String, val sections: Set<Char>) {
     ALL("Todos", emptySet()),
     ADMIN("Admin", setOf('8')),
@@ -14,10 +13,10 @@ enum class DictionaryFilter(val label: String, val sections: Set<Char>) {
 }
 
 sealed interface DictionaryResultState {
-    object Idle : DictionaryResultState
-    object Loading : DictionaryResultState
+    data object Idle : DictionaryResultState
+    data object Loading : DictionaryResultState
+    data object Empty : DictionaryResultState
     data class Success(val results: List<ManSearchResult>) : DictionaryResultState
-    object Empty : DictionaryResultState
     data class Error(val message: String) : DictionaryResultState
 }
 

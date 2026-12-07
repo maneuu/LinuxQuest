@@ -10,7 +10,7 @@ enum class MissionStage {
 }
 
 sealed interface MissionUiState {
-    object Loading : MissionUiState
+    data object Loading : MissionUiState
     data class Error(val message: String) : MissionUiState
     data class Success(
         val mission: Mission,

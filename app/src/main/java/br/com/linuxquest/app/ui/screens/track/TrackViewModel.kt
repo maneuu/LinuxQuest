@@ -22,11 +22,7 @@ class TrackViewModel(
     }
 
     fun loadTrackData(forceRefresh: Boolean = false) {
-        // Se os dados já foram carregados com sucesso e não é um recarregamento forçado,
-        // mantém o estado atual de Sucesso sem exibir o Spinner/Loading
-        if (!forceRefresh && _uiState.value is TrackUiState.Success) {
-            return
-        }
+        if (!forceRefresh && _uiState.value is TrackUiState.Success) return
 
         viewModelScope.launch {
             if (_uiState.value !is TrackUiState.Success) {
@@ -36,29 +32,23 @@ class TrackViewModel(
             levelRepository.getLevels().fold(
                 onSuccess = { levels ->
                     val activeLevels = levels.filter { it.active }.sortedBy { it.order }
-                    if (activeLevels.isEmpty()) {
-                        _uiState.value = TrackUiState.Empty
-                        return@launch
+                    val list = activeLevels.map { level ->
+                        val lessons = lessonRepository.getLessonsByLevelId(level.id)
+                            .getOrDefault(emptyList())
+                            .sortedBy { it.order }
+                        LevelWithLessons(level, lessons)
                     }
 
-                    val levelWithLessonsList = mutableListOf<LevelWithLessons>()
-
-                    for (level in activeLevels) {
-                        val lessonsResult = lessonRepository.getLessonsByLevelId(level.id)
-                        val lessons = lessonsResult.getOrDefault(emptyList()).sortedBy { it.order }
-                        levelWithLessonsList.add(LevelWithLessons(level, lessons))
-                    }
-
-                    if (levelWithLessonsList.isEmpty() || levelWithLessonsList.all { it.lessons.isEmpty() }) {
-                        _uiState.value = TrackUiState.Empty
+                    _uiState.value = if (list.isEmpty() || list.all { it.lessons.isEmpty() }) {
+                        TrackUiState.Empty
                     } else {
-                        _uiState.value = TrackUiState.Success(levelWithLessonsList)
+                        TrackUiState.Success(list)
                     }
                 },
                 onFailure = { throwable ->
                     if (_uiState.value !is TrackUiState.Success) {
                         _uiState.value = TrackUiState.Error(
-                            throwable.localizedMessage ?: "Erro ao carregar dados da trilha"
+                            throwable.localizedMessage ?: "Erro ao carregar trilha"
                         )
                     }
                 }

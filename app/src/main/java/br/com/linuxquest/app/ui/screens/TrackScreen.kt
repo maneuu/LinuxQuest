@@ -22,12 +22,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,7 +38,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,11 +58,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.linuxquest.app.data.model.Lesson
+import br.com.linuxquest.app.ui.screens.profile.ProfileTopBar
 import br.com.linuxquest.app.ui.screens.track.LevelWithLessons
 import br.com.linuxquest.app.ui.screens.track.TrackUiState
 import br.com.linuxquest.app.ui.screens.track.TrackViewModel
 import br.com.linuxquest.app.ui.theme.BorderColor
-import br.com.linuxquest.app.ui.theme.DarkSurface
 import br.com.linuxquest.app.ui.theme.DarkSurfaceElevated
 import br.com.linuxquest.app.ui.theme.JetBrainsMonoFontFamily
 import br.com.linuxquest.app.ui.theme.PrimaryGreen
@@ -71,22 +78,26 @@ fun TrackScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Box(modifier = modifier.fillMaxSize()) {
-        when (val state = uiState) {
-            is TrackUiState.Loading -> LoadingView()
-            is TrackUiState.Error -> ErrorView(
-                message = state.message,
-                onRetry = { viewModel.loadTrackData(forceRefresh = true) }
-            )
-            is TrackUiState.Empty -> EmptyView(
-                onRetry = { viewModel.loadTrackData(forceRefresh = true) }
-            )
-            is TrackUiState.Success -> TrackContentView(
-                levelsWithLessons = state.levelsWithLessons,
-                onLessonClick = { lesson ->
-                    onOpenMission(lesson.id)
-                }
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        ProfileTopBar(title = "TRILHA")
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (val state = uiState) {
+                is TrackUiState.Loading -> LoadingView()
+                is TrackUiState.Error -> ErrorView(
+                    message = state.message,
+                    onRetry = { viewModel.loadTrackData(forceRefresh = true) }
+                )
+                is TrackUiState.Empty -> EmptyView(
+                    onRetry = { viewModel.loadTrackData(forceRefresh = true) }
+                )
+                is TrackUiState.Success -> TrackContentView(
+                    levelsWithLessons = state.levelsWithLessons,
+                    onLessonClick = { lesson ->
+                        onOpenMission(lesson.id)
+                    }
+                )
+            }
         }
     }
 }
@@ -96,44 +107,69 @@ private fun TrackContentView(
     levelsWithLessons: List<LevelWithLessons>,
     onLessonClick: (Lesson) -> Unit
 ) {
+    var selectedLevelIndex by rememberSaveable { mutableIntStateOf(0) }
+    val safeIndex = selectedLevelIndex.coerceIn(0, (levelsWithLessons.size - 1).coerceAtLeast(0))
+    val currentLevelWithLessons = levelsWithLessons.getOrNull(safeIndex) ?: levelsWithLessons.first()
+
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         item {
-            Spacer(modifier = Modifier.height(16.dp))
-            HeaderBanner()
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        levelsWithLessons.forEach { levelWithLessons ->
-            item(key = "level_${levelWithLessons.level.id}") {
-                LevelHeaderSection(levelWithLessons = levelWithLessons)
-                Spacer(modifier = Modifier.height(20.dp))
-            }
-
-            itemsIndexed(
-                items = levelWithLessons.lessons,
-                key = { _, lesson -> "lesson_${lesson.id}" }
-            ) { index, lesson ->
-                val currentOffset = calculateOffset(index)
-                val nextOffset = if (index < levelWithLessons.lessons.size - 1) {
-                    calculateOffset(index + 1)
-                } else null
-
-                LessonNodeItem(
-                    lesson = lesson,
-                    currentOffset = currentOffset,
-                    nextOffset = nextOffset,
-                    onClick = { onLessonClick(lesson) }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "> sys_path --trilha",
+                    color = PrimaryGreen,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 12.sp
+                )
+                Text(
+                    text = "Trilha de Aprendizado",
+                    color = TextPrimary,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "Aprenda comandos Linux passo a passo",
+                    color = TextSecondary,
+                    fontSize = 13.sp
                 )
             }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
-            item {
-                Spacer(modifier = Modifier.height(32.dp))
-            }
+        item(key = "level_header") {
+            LevelHeaderSection(
+                levelsWithLessons = levelsWithLessons,
+                selectedIndex = safeIndex,
+                onSelectLevel = { newIndex -> selectedLevelIndex = newIndex }
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+        }
+
+        itemsIndexed(
+            items = currentLevelWithLessons.lessons,
+            key = { _, lesson -> "lesson_${lesson.id}" }
+        ) { index, lesson ->
+            val currentOffset = calculateOffset(index)
+            val nextOffset = if (index < currentLevelWithLessons.lessons.size - 1) {
+                calculateOffset(index + 1)
+            } else null
+
+            LessonNodeItem(
+                lesson = lesson,
+                currentOffset = currentOffset,
+                nextOffset = nextOffset,
+                onClick = { onLessonClick(lesson) }
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -148,91 +184,85 @@ private fun calculateOffset(index: Int): Dp {
 }
 
 @Composable
-private fun HeaderBanner() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = DarkSurface,
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, BorderColor)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(PrimaryGreen)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "TRILHA ATIVA",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
-                    letterSpacing = 1.sp
-                )
-            }
+private fun LevelHeaderSection(
+    levelsWithLessons: List<LevelWithLessons>,
+    selectedIndex: Int,
+    onSelectLevel: (Int) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val currentLevel = levelsWithLessons.getOrNull(selectedIndex)?.level ?: return
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Trilha de Aprendizado",
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = "Aprenda comandos Linux passo a passo",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-        }
-    }
-}
-
-@Composable
-private fun LevelHeaderSection(levelWithLessons: LevelWithLessons) {
-    val level = levelWithLessons.level
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            color = DarkSurfaceElevated,
-            shape = RoundedCornerShape(20.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, BorderColor)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
+        Box {
+            Surface(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .clickable { expanded = true },
+                color = DarkSurfaceElevated,
+                shape = RoundedCornerShape(20.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, BorderColor)
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.List,
-                    contentDescription = null,
-                    tint = PrimaryGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "NÍVEL ${level.order} · ${level.title.uppercase()}",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.List,
+                        contentDescription = null,
+                        tint = PrimaryGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "NÍVEL ${currentLevel.order} · ${currentLevel.title.uppercase()}",
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Default.ArrowDropDown,
+                        contentDescription = "Selecionar nível",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                levelsWithLessons.forEachIndexed { index, levelWithLessons ->
+                    val lvl = levelWithLessons.level
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = "Nível ${lvl.order} - ${lvl.title}",
+                                fontFamily = JetBrainsMonoFontFamily,
+                                fontSize = 13.sp,
+                                color = if (index == selectedIndex) PrimaryGreen else TextPrimary
+                            )
+                        },
+                        onClick = {
+                            onSelectLevel(index)
+                            expanded = false
+                        }
+                    )
+                }
             }
         }
 
-        if (level.description.isNotEmpty()) {
+        if (currentLevel.description.isNotEmpty()) {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = level.description,
+                text = currentLevel.description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
                 textAlign = TextAlign.Center
@@ -252,7 +282,7 @@ private fun LessonNodeItem(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Círculo do Nó + Rótulo da Lição
+        // Círculo do Nó + Título da Lição (sem a descrição)
         Column(
             modifier = Modifier.offset(x = currentOffset),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -276,6 +306,7 @@ private fun LessonNodeItem(
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            // Apenas o título da lição
             Text(
                 text = lesson.title,
                 fontFamily = JetBrainsMonoFontFamily,
@@ -285,16 +316,6 @@ private fun LessonNodeItem(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(130.dp)
             )
-
-            if (lesson.description.isNotEmpty()) {
-                Text(
-                    text = lesson.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.width(140.dp)
-                )
-            }
         }
 
         // Desenha a linha curvada em S conectando o nó atual ao próximo nó
@@ -341,7 +362,6 @@ private fun CurvedPathCanvas(
             )
         }
 
-        // Gradiente suave de verde (#22C55E) para tons ligeiramente mais escuros
         val strokeGradient = Brush.verticalGradient(
             colors = listOf(
                 PrimaryGreen,
@@ -352,7 +372,6 @@ private fun CurvedPathCanvas(
             endY = height
         )
 
-        // Camada 1: Glow verde translúcido exterior (brilho sutil)
         drawPath(
             path = path,
             color = PrimaryGreen.copy(alpha = 0.18f),
@@ -363,7 +382,6 @@ private fun CurvedPathCanvas(
             )
         )
 
-        // Camada 2: Glow médio
         drawPath(
             path = path,
             color = PrimaryGreen.copy(alpha = 0.35f),
@@ -374,7 +392,6 @@ private fun CurvedPathCanvas(
             )
         )
 
-        // Camada 3: Núcleo principal da curva com gradiente verde
         drawPath(
             path = path,
             brush = strokeGradient,

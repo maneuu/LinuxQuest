@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -116,63 +117,75 @@ private fun MissionTopBar(
     uiState: MissionUiState,
     onClose: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = DarkSurface,
-        border = androidx.compose.foundation.BorderStroke(1.dp, BorderColor)
-    ) {
-        Column(
+    val titleText = if (uiState is MissionUiState.Success) {
+        uiState.mission.title.ifEmpty { "EXERCÍCIO" }.uppercase()
+    } else {
+        "EXERCÍCIO"
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            // Badge com o prompt de comando >_ padronizado
+            Box(
+                modifier = Modifier
+                    .background(DarkSurfaceElevated, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             ) {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Fechar Missão",
-                        tint = TextPrimary
-                    )
-                }
-
-                if (uiState is MissionUiState.Success) {
-                    Text(
-                        text = uiState.mission.title.ifEmpty { "Missão" },
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                } else {
-                    Text(
-                        text = "LinuxQuest",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(48.dp))
+                Text(
+                    text = ">_",
+                    color = PrimaryGreen,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 12.sp
+                )
             }
 
-            if (uiState is MissionUiState.Success) {
-                Spacer(modifier = Modifier.height(8.dp))
-                StageProgressIndicator(currentStage = uiState.currentStage)
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Text(
+                text = titleText,
+                color = TextPrimary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                modifier = Modifier.weight(1f)
+            )
+
+            IconButton(onClick = onClose) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Fechar Missão",
+                    tint = TextPrimary
+                )
             }
         }
+
+        // Barra de progresso das 4 etapas
+        if (uiState is MissionUiState.Success) {
+            StageProgressIndicator(
+                currentStage = uiState.currentStage,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+            )
+        }
+
+        HorizontalDivider(color = BorderColor)
     }
 }
 
 @Composable
-private fun StageProgressIndicator(currentStage: MissionStage) {
+private fun StageProgressIndicator(
+    currentStage: MissionStage,
+    modifier: Modifier = Modifier
+) {
     val stages = MissionStage.entries
     val currentIndex = currentStage.ordinal
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

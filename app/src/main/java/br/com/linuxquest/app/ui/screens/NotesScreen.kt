@@ -103,12 +103,7 @@ fun NotesScreen(
             // Lista ocupa o espaço que sobrar
             Box(modifier = Modifier.weight(1f)) {
                 val error = viewModel.errorMessage
-                if (viewModel.isLoading) {
-                    CircularProgressIndicator(
-                        color = PrimaryGreen,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                } else if (error != null) {
+                if (error != null) {
                     Text(
                         text = error,
                         color = Color(0xFFF85149),

@@ -8,8 +8,8 @@ data class CommandExample(
 )
 
 sealed interface SectionContentState {
-    object NotLoaded : SectionContentState
-    object Loading : SectionContentState
+    data object NotLoaded : SectionContentState
+    data object Loading : SectionContentState
     data class Loaded(val html: String) : SectionContentState
     data class Error(val message: String) : SectionContentState
 }
@@ -22,7 +22,7 @@ data class DetailSection(
 )
 
 sealed interface CommandDetailUiState {
-    object Loading : CommandDetailUiState
+    data object Loading : CommandDetailUiState
     data class Success(
         val page: ManPage,
         val examples: List<CommandExample> = emptyList(),

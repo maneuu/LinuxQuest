@@ -1,7 +1,6 @@
 package br.com.linuxquest.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,11 +53,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.linuxquest.app.data.model.ManSearchResult
 import br.com.linuxquest.app.ui.screens.dictionary.DictionaryFilter
 import br.com.linuxquest.app.ui.screens.dictionary.DictionaryResultState
 import br.com.linuxquest.app.ui.screens.dictionary.DictionaryViewModel
+import br.com.linuxquest.app.ui.screens.profile.ProfileTopBar
 import br.com.linuxquest.app.ui.theme.BorderColor
 import br.com.linuxquest.app.ui.theme.DarkSurface
 import br.com.linuxquest.app.ui.theme.DarkSurfaceElevated
@@ -75,52 +73,55 @@ private val SuggestedCommands = listOf("ls", "cd", "grep", "chmod", "find", "tar
 fun DictionaryScreen(
     onOpenCommand: (pageId: String) -> Unit,
     modifier: Modifier = Modifier,
-    // koinViewModel() mantém a busca ao voltar da tela de detalhes
     viewModel: DictionaryViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 720.dp)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            DictionaryHeader()
-            Spacer(modifier = Modifier.height(16.dp))
-            SearchField(
-                query = uiState.query,
-                onQueryChanged = viewModel::onQueryChanged
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            FilterRow(
-                selected = uiState.filter,
-                onFilterSelected = viewModel::onFilterSelected
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+    Column(modifier = modifier.fillMaxSize()) {
+        ProfileTopBar(title = "DICIONÁRIO")
 
-            when (val state = uiState.resultState) {
-                is DictionaryResultState.Idle -> IdleView(
-                    onSuggestionClick = viewModel::onQueryChanged
-                )
-                is DictionaryResultState.Loading -> SearchLoadingView()
-                is DictionaryResultState.Empty -> SearchEmptyView(
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 720.dp)
+                    .padding(horizontal = 16.dp)
+            ) {
+                Spacer(modifier = Modifier.height(16.dp))
+                DictionaryHeader()
+                Spacer(modifier = Modifier.height(16.dp))
+                SearchField(
                     query = uiState.query,
-                    filter = uiState.filter
+                    onQueryChanged = viewModel::onQueryChanged
                 )
-                is DictionaryResultState.Error -> SearchErrorView(
-                    message = state.message,
-                    onRetry = viewModel::retry
+                Spacer(modifier = Modifier.height(12.dp))
+                FilterRow(
+                    selected = uiState.filter,
+                    onFilterSelected = viewModel::onFilterSelected
                 )
-                is DictionaryResultState.Success -> ResultList(
-                    results = state.results,
-                    onResultClick = { onOpenCommand(it.pageId) }
-                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                when (val state = uiState.resultState) {
+                    is DictionaryResultState.Idle -> IdleView(
+                        onSuggestionClick = viewModel::onQueryChanged
+                    )
+                    is DictionaryResultState.Loading -> SearchLoadingView()
+                    is DictionaryResultState.Empty -> SearchEmptyView(
+                        query = uiState.query,
+                        filter = uiState.filter
+                    )
+                    is DictionaryResultState.Error -> SearchErrorView(
+                        message = state.message,
+                        onRetry = viewModel::retry
+                    )
+                    is DictionaryResultState.Success -> ResultList(
+                        results = state.results,
+                        onResultClick = { onOpenCommand(it.pageId) }
+                    )
+                }
             }
         }
     }
@@ -128,46 +129,24 @@ fun DictionaryScreen(
 
 @Composable
 private fun DictionaryHeader() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = DarkSurface,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, BorderColor)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(PrimaryGreen)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "MAN PAGES",
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextSecondary,
-                    letterSpacing = 1.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "Dicionário de Comandos",
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = "Pesquise qualquer comando do manual do Linux",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-        }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "> man --dicionario",
+            color = PrimaryGreen,
+            fontFamily = JetBrainsMonoFontFamily,
+            fontSize = 12.sp
+        )
+        Text(
+            text = "Dicionário Linux",
+            color = TextPrimary,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = "Pesquise comandos e manuais do Linux",
+            color = TextSecondary,
+            fontSize = 13.sp
+        )
     }
 }
 
@@ -232,7 +211,6 @@ private fun FilterRow(
     selected: DictionaryFilter,
     onFilterSelected: (DictionaryFilter) -> Unit
 ) {
-    // FlowRow quebra os chips para a linha de baixo em telas estreitas em vez de cortá-los
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)

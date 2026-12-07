@@ -24,7 +24,6 @@ class NotesViewModel(
         )
 
     var searchText by mutableStateOf("")
-    var isLoading by mutableStateOf(false)
     var errorMessage by mutableStateOf<String?>(null)
 
     // Controle do modal de criar/editar
@@ -41,10 +40,6 @@ class NotesViewModel(
             note.title.contains(searchText, ignoreCase = true) ||
                 note.content.contains(searchText, ignoreCase = true)
         }
-    }
-
-    fun loadNotes() {
-        // O StateFlow atualiza automaticamente via Room Flow
     }
 
     fun openNewNote() {

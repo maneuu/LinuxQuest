@@ -9,30 +9,18 @@ class LevelRepository(
     private val db: FirebaseFirestore = FirestoreProvider.db
 ) {
     suspend fun getLevels(): Result<List<Level>> = runCatching {
-        val snapshot = db.collection(FirestoreProvider.COLLECTION_LEVELS)
+        db.collection(FirestoreProvider.COLLECTION_LEVELS)
             .orderBy("order")
             .get()
             .awaitTask()
-
-        snapshot.documents.mapNotNull { doc ->
-            doc.toObject(Level::class.java)?.let { level ->
-                if (level.id.isEmpty()) level.copy(id = doc.id) else level
-            }
-        }
+            .toObjects(Level::class.java)
     }
 
     suspend fun getLevelById(id: String): Result<Level?> = runCatching {
-        val doc = db.collection(FirestoreProvider.COLLECTION_LEVELS)
+        db.collection(FirestoreProvider.COLLECTION_LEVELS)
             .document(id)
             .get()
             .awaitTask()
-
-        if (doc.exists()) {
-            doc.toObject(Level::class.java)?.let { level ->
-                if (level.id.isEmpty()) level.copy(id = doc.id) else level
-            }
-        } else {
-            null
-        }
+            .toObject(Level::class.java)
     }
 }

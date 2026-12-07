@@ -9,8 +9,8 @@ data class LevelWithLessons(
 )
 
 sealed interface TrackUiState {
-    object Loading : TrackUiState
+    data object Loading : TrackUiState
+    data object Empty : TrackUiState
     data class Success(val levelsWithLessons: List<LevelWithLessons>) : TrackUiState
     data class Error(val message: String) : TrackUiState
-    object Empty : TrackUiState
 }
